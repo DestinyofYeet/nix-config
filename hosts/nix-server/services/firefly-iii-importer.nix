@@ -20,13 +20,23 @@
       Type = "oneshot";
     };
 
-    script = ''
-      output=$(${pkgs.curl}/bin/curl -X GET "http://localhost:7070/?automate=true&config=targobank.json")
-      {
-        echo "Subject: Imported Firefly-III data"
-        echo $output
-      } | ${pkgs.msmtp}/bin/msmtp -a firefly ole@ole.blue --set-to-header=on
-    '';
+    script =
+      let
+        to = "ole@ole.blue";
+      in
+      ''
+        output=$(${pkgs.curl}/bin/curl -X GET "http://localhost:7070/?automate=true&config=targobank.json")
+        {
+          echo "To: ${to}"
+          echo "Subject: Imported Firefly-III data"
+          echo "MIME-Version: 1.0"
+          echo "Content-Type: text/html; charset=UTF-8"
+          echo "Content-Transfer-Encoding: 8bit"
+          echo ""
+
+          echo $output
+        } | ${pkgs.msmtp}/bin/msmtp -a firefly ${to} --set-to-header=on
+      '';
   };
 
   systemd.timers."import-firefly-data" = {
