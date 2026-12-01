@@ -1,3 +1,7 @@
+{ flake }:
+let
+  getConfig = hostname: flake.nixosConfigurations.${hostname}.config;
+in
 [
   rec {
     filename = "parsers/s02-enrich/forgejo-actions-whitelist.yaml";
@@ -34,21 +38,32 @@
               - RemoveOutBandRuleByID(920420)
     '';
   }
-  rec {
-    filename = "appsec-configs/custom/matrix-exclusions.yaml";
-    type = "appsec";
-    name = "custom/matrix-exclusions";
-    content = ''
-      name: ${name}
-      inband:
+  (
+    let
+      rule = ruleType: ''
         pre_eval:
           - filter: |
+              req.Host == "${(getConfig "teapot").services.matrix-tuwunel.settings.global.server_name}" &&
               req.Method == "PUT" &&
               req.URL.Path startsWith "/_matrix/federation/v1/send/"
             apply:
-              - RemoveInBandRuleByID(911100)
-    '';
-  }
+              - ${ruleType}(911100)
+      '';
+    in
+    rec {
+      filename = "appsec-configs/custom/matrix-exclusions.yaml";
+      type = "appsec";
+      name = "custom/matrix-exclusions";
+      content = ''
+        name: ${name}
+        inband:
+          ${rule "RemoveInBandRuleByID"}
+
+        outofband:
+          ${rule "RemoveOutBandRuleByID"}
+      '';
+    }
+  )
   rec {
     filename = "appsec-configs/custom/matrix-client.yaml";
     type = "appsec";

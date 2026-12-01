@@ -8,12 +8,25 @@ let
   secrets = secretStore.getHostSecrets "teapot";
 in
 {
-  age.secrets = {
-    nginx-bouncer-key = {
-      file = secrets.getSecret "crowdsec-nginx-bouncer-key";
-      owner = "crowdsec";
+  age.secrets =
+    let
+      ownership = {
+        owner = "crowdsec";
+      };
+    in
+    {
+
+      nginx-bouncer-key = {
+        file = secrets.getSecret "crowdsec-nginx-bouncer-key";
+      }
+      // ownership;
+
+      firewall-bouncer-key = {
+        file = secrets.getSecret "crowdsec-firewall-bouncer-key";
+      }
+      // ownership;
+
     };
-  };
 
   # register with `cscli lapi register --machine <name> --url <vpnip>`
   # then go to mainHost and `cscli machines validate <name>`
@@ -26,10 +39,18 @@ in
         name = "bonk";
       };
 
-      nginx-bouncer = {
-        enable = true;
+      bouncers = {
+        nginx = {
+          enable = true;
 
-        apiKeyPath = config.age.secrets.nginx-bouncer-key.path;
+          apiKeyPath = config.age.secrets.nginx-bouncer-key.path;
+        };
+
+        firewall = {
+          enable = true;
+
+          apiKeyPath = config.age.secrets.firewall-bouncer-key.path;
+        };
       };
     };
   };

@@ -55,7 +55,7 @@ in
           };
         }
       );
-      default = import ../../modules/crowdsec/rules.nix;
+      default = import ../../modules/crowdsec/rules.nix { inherit flake; };
     };
 
     client = {
@@ -80,14 +80,26 @@ in
         default = 7442;
       };
 
-      nginx-bouncer = mkSubmoduleOption {
-        enable = mkEnableOption "wether to enable the nginx bouncer";
+      bouncers = mkSubmoduleOption {
+        nginx = mkSubmoduleOption {
+          enable = mkEnableOption "wether to enable the nginx bouncer";
 
-        apiKeyPath = mkOption {
-          type = types.path;
-          description = "The path to the api key";
+          apiKeyPath = mkOption {
+            type = types.path;
+            description = "The path to the api key";
+          };
+        };
+
+        firewall = mkSubmoduleOption {
+          enable = mkEnableOption "wether to enable the firewall bouncer";
+
+          apiKeyPath = mkOption {
+            type = types.path;
+            description = "The path to the api key";
+          };
         };
       };
+
     };
 
     mainServer = {
