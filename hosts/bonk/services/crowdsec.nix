@@ -36,8 +36,8 @@ in
         "crowdsecurity/appsec-virtual-patching"
 
         # only listens, does not take action
-        # change to appsec-crs-inbound
-        "crowdsecurity/appsec-crs"
+        # change to appsec-crs-inbandd
+        "crowdsecurity/appsec-crs-inband"
 
         # allow legitimate nextcloud traffic
         # without this you get banned in 3 clicks
@@ -65,7 +65,7 @@ in
 
         # only listens, does not take action until 5+ triggers
         # change to crs-inbound
-        "crowdsecurity/crs"
+        "crowdsecurity/crs-inband"
 
         # "custom/git-exclusions"
       ];
