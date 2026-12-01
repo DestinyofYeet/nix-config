@@ -18,6 +18,23 @@
     '';
   }
   rec {
+    filename = "appsec-configs/custom/forgejo-workers.yaml";
+    type = "appsec";
+    name = "custom/forgejo-worker";
+    content = ''
+      name: ${name}
+
+      outofband:
+        pre_eval:
+          - filter: |
+              req.Method == "POST" &&
+              req.URL.Path == "/api/actions/runner.v1.RunnerService/FetchTask"
+            apply:
+              - RemoveOutBandRuleByID(901340)
+              - RemoveOutBandRuleByID(920420)
+    '';
+  }
+  rec {
     filename = "appsec-configs/custom/matrix-exclusions.yaml";
     type = "appsec";
     name = "custom/matrix-exclusions";
@@ -30,6 +47,46 @@
               req.URL.Path startsWith "/_matrix/federation/v1/send/"
             apply:
               - RemoveInBandRuleByID(911100)
+    '';
+  }
+  rec {
+    filename = "appsec-configs/custom/matrix-client.yaml";
+    type = "appsec";
+    name = "custom/matrix-client";
+    content = ''
+      name: ${name}
+      inband:
+        pre_eval:
+          - filter: |
+              req.URL.Path startsWith "/_matrix/client/"
+            apply:
+              - RemoveInBandRuleByID(901340)
+
+    '';
+  }
+  rec {
+    filename = "scenarios/crowdsecurity/crowdsec-appsec-outofband.yaml";
+    type = "scenario";
+    name = "crowdsecurity/crowdsec-appsec-outofband";
+    content = ''
+      name: ${name}
+      description: IP has made more than 30 requests that triggered out-of-band appsec rules
+      type: leaky
+      filter: evt.Parsed.source == 'crowdsec-appsec' && evt.Appsec.HasOutBandMatches == true && evt.Parsed.outofband_action in ["deny", "drop"]
+      blackhole: 2m
+      leakspeed: 30s
+      capacity: 30
+      labels:
+        type: exploit
+        behavior: "http:exploit"
+        remediation: true
+        confidence: 1
+        spoofable: 0
+        classification:
+          - attack.T1190
+        label: "Triggered multiple OutOfBand CrowdSec AppSec rules"
+        service: http
+      groupby: "evt.Meta.source_ip"
     '';
   }
 ]
