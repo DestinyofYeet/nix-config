@@ -233,6 +233,12 @@
     };
 
     ts3-noweb.url = "github:Jokler/ts3client-noweb-nix";
+
+    crowdsec-nginx-bouncer = {
+      url = "github:laontme/crowdsec-nginx-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs =
@@ -273,7 +279,10 @@
         inputs.determinate-nix.nixosModules.default
 
         inputs.nix-notify.nixosModules.x86_64-linux.default
+      ];
 
+      serverModules = [
+        ./options/crowdsec
       ];
 
       non-server-modules = [
@@ -487,7 +496,8 @@
               }
             )
           ]
-          ++ baseline-modules;
+          ++ baseline-modules
+          ++ serverModules;
 
         };
 
@@ -506,7 +516,8 @@
               }
             )
           ]
-          ++ baseline-modules;
+          ++ baseline-modules
+          ++ serverModules;
 
           specialArgs = defaultSpecialArgs;
         };
@@ -579,7 +590,8 @@
             })
 
           ]
-          ++ baseline-modules;
+          ++ baseline-modules
+          ++ serverModules;
         };
 
         fate = nixpkgs.lib.nixosSystem {
@@ -595,7 +607,8 @@
               };
             })
           ]
-          ++ baseline-modules;
+          ++ baseline-modules
+          ++ serverModules;
         };
 
         installer-image = nixpkgs.lib.nixosSystem {

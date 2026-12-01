@@ -115,17 +115,6 @@
     ];
   };
 
-  hardware.sane = {
-    enable = true;
-    extraBackends = with pkgs; [ brscan4 ];
-    brscan4.netDevices = {
-      zuhause = {
-        ip = "192.168.2.66";
-        model = "MFC-L3750CDW";
-      };
-    };
-  };
-
   services.avahi = {
     enable = true;
     nssmdns4 = true;

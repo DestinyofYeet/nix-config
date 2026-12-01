@@ -53,5 +53,7 @@ in
 
   "mollysocket-env.age".publicKeys = authed;
 
+  "crowdsec-nginx-bouncer-key.age".publicKeys = authed;
+
 }
 // (importFolder "vms/" inputs)

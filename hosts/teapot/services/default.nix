@@ -46,6 +46,7 @@
     ./homepage.nix
     ./stalwart.nix
     ./bulwark.nix
+    ./crowdsec.nix
   ];
 
   services.smartd.enable = lib.mkForce false;

@@ -32,9 +32,6 @@ in
 
         root = inputs.nuscht-search.packages.${pkgs.stdenv.system}.mkMultiSearch {
           scopes = [
-            (build-scope ../../../options/capabilities/options.nix "capabilities"
-              "https://code.ole.blue/ole/nix-config/src/branch/main/"
-            )
             (build-scope inputs.agenix.nixosModules.default "agenix"
               "https://github.com/ryantm/agenix/tree/main/"
             )
