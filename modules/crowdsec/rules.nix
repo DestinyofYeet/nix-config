@@ -21,33 +21,42 @@ in
           - "evt.Meta.http_verb == 'POST' && evt.Meta.http_path == '/api/actions/runner.v1.RunnerService/FetchTask' && evt.Parsed.http_user_agent startsWith 'forgejo-runner/'"
     '';
   }
-  rec {
-    filename = "appsec-configs/custom/forgejo-workers.yaml";
-    type = "appsec";
-    name = "custom/forgejo-worker";
-    content = ''
-      name: ${name}
-
-      outofband:
-        pre_eval:
-          - filter: |
-              req.Method == "POST" &&
-              req.URL.Path == "/api/actions/runner.v1.RunnerService/FetchTask"
-            apply:
-              - RemoveOutBandRuleByID(901340)
-              - RemoveOutBandRuleByID(920420)
-    '';
-  }
   (
     let
       rule = ruleType: ''
         pre_eval:
           - filter: |
-              req.Host == "${(getConfig "teapot").services.matrix-tuwunel.settings.global.server_name}" &&
+              req.Method == "POST" &&
+              req.URL.Path == "/api/actions/runner.v1.RunnerService/FetchTask"
+            apply:
+              - Remove${ruleType}RuleByID(901340)
+              - Remove${ruleType}RuleByID(920420)
+      '';
+    in
+    rec {
+      filename = "appsec-configs/custom/forgejo-workers.yaml";
+      type = "appsec";
+      name = "custom/forgejo-worker";
+      content = ''
+        name: ${name}
+
+        inband:
+          ${rule "InBand"}
+
+        outofband:
+          ${rule "OutBand"}
+      '';
+    }
+  )
+  (
+    let
+      rule = ruleType: ''
+        pre_eval:
+          - filter: |
               req.Method == "PUT" &&
               req.URL.Path startsWith "/_matrix/federation/v1/send/"
             apply:
-              - ${ruleType}(911100)
+              - Remove${ruleType}RuleByID(911100)
       '';
     in
     rec {
@@ -57,28 +66,38 @@ in
       content = ''
         name: ${name}
         inband:
-          ${rule "RemoveInBandRuleByID"}
+          ${rule "InBand"}
 
         outofband:
-          ${rule "RemoveOutBandRuleByID"}
+          ${rule "OutBand"}
       '';
     }
   )
-  rec {
-    filename = "appsec-configs/custom/matrix-client.yaml";
-    type = "appsec";
-    name = "custom/matrix-client";
-    content = ''
-      name: ${name}
-      inband:
+  (
+    let
+      rule = ruleType: ''
         pre_eval:
           - filter: |
               req.URL.Path startsWith "/_matrix/client/"
             apply:
-              - RemoveInBandRuleByID(901340)
+              - Remove${ruleType}RuleByID(901340)
+              - Remove${ruleType}RuleByID(930120)
+      '';
+    in
+    rec {
+      filename = "appsec-configs/custom/matrix-client.yaml";
+      type = "appsec";
+      name = "custom/matrix-client";
+      content = ''
+        name: ${name}
+        inband:
+          ${rule "InBand"}
 
-    '';
-  }
+        outofband:
+          ${rule "OutBand"}
+      '';
+    }
+  )
   # need to find a way to make this "conflict" with an existing rule that gets in simulation mode
   # rec {
   #   filename = "scenarios/crowdsecurity/crowdsec-appsec-outofband.yaml";
