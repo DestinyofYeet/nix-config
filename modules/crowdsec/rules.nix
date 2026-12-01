@@ -21,6 +21,20 @@ in
           - "evt.Meta.http_verb == 'POST' && evt.Meta.http_path == '/api/actions/runner.v1.RunnerService/FetchTask' && evt.Parsed.http_user_agent startsWith 'forgejo-runner/'"
     '';
   }
+  rec {
+    filename = "parsers/s02-enrich/whitelist-nix-cache.yaml";
+    type = "parser";
+    name = "local/whitelist-nix-cache";
+    content = ''
+      name: ${name}
+      description: "Allow nix-cache to be queried"
+
+      whitelist:
+        reason: "Nix-cache traffix"
+        expression:
+          - (evt.Meta.http_path endsWith '.narinfo' or evt.Meta.http_path startsWith "/nar") and evt.Parsed.user_agent contains 'Nix/'
+    '';
+  }
   (
     let
       rule = ruleType: ''
@@ -98,6 +112,7 @@ in
       '';
     }
   )
+
   # need to find a way to make this "conflict" with an existing rule that gets in simulation mode
   # rec {
   #   filename = "scenarios/crowdsecurity/crowdsec-appsec-outofband.yaml";
