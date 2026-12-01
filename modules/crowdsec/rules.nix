@@ -79,29 +79,30 @@ in
 
     '';
   }
-  rec {
-    filename = "scenarios/crowdsecurity/crowdsec-appsec-outofband.yaml";
-    type = "scenario";
-    name = "crowdsecurity/crowdsec-appsec-outofband";
-    content = ''
-      name: ${name}
-      description: IP has made more than 30 requests that triggered out-of-band appsec rules
-      type: leaky
-      filter: evt.Parsed.source == 'crowdsec-appsec' && evt.Appsec.HasOutBandMatches == true && evt.Parsed.outofband_action in ["deny", "drop"]
-      blackhole: 2m
-      leakspeed: 30s
-      capacity: 30
-      labels:
-        type: exploit
-        behavior: "http:exploit"
-        remediation: true
-        confidence: 1
-        spoofable: 0
-        classification:
-          - attack.T1190
-        label: "Triggered multiple OutOfBand CrowdSec AppSec rules"
-        service: http
-      groupby: "evt.Meta.source_ip"
-    '';
-  }
+  # need to find a way to make this "conflict" with an existing rule that gets in simulation mode
+  # rec {
+  #   filename = "scenarios/crowdsecurity/crowdsec-appsec-outofband.yaml";
+  #   type = "scenario";
+  #   name = "custom/crowdsec-appsec-outofband";
+  #   content = ''
+  #     name: ${name}
+  #     description: IP has made more than 30 requests that triggered out-of-band appsec rules
+  #     type: leaky
+  #     filter: evt.Parsed.source == 'crowdsec-appsec' && evt.Appsec.HasOutBandMatches == true && evt.Parsed.outofband_action in ["deny", "drop"]
+  #     blackhole: 2m
+  #     leakspeed: 30s
+  #     capacity: 30
+  #     labels:
+  #       type: exploit
+  #       behavior: "http:exploit"
+  #       remediation: true
+  #       confidence: 1
+  #       spoofable: 0
+  #       classification:
+  #         - attack.T1190
+  #       label: "Triggered multiple OutOfBand CrowdSec AppSec rules"
+  #       service: http
+  #     groupby: "evt.Meta.source_ip"
+  #   '';
+  # }
 ]
