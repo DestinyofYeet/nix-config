@@ -1,4 +1,10 @@
-{ config, secretStore, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  secretStore,
+  ...
+}:
 let
   secrets = secretStore.getHostSecrets "fate";
 in
@@ -29,4 +35,31 @@ in
   };
 
   networking.firewall.allowedUDPPorts = [ config.networking.wireguard.interfaces.wg1.listenPort ];
+
+  networking.firewall.allowedTCPPorts = [
+    80
+    443
+    8080
+  ];
+
+  services.nginx = {
+    enable = true;
+
+    streamConfig = lib.concatStringsSep "\n" (
+      map
+        (x: ''
+          server {
+            listen ${x};
+            proxy_pass 10.100.0.2:${x};
+          }
+        '')
+        (
+          map (x: toString x) [
+            80
+            443
+            8080
+          ]
+        )
+    );
+  };
 }

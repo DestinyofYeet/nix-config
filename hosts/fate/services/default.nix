@@ -1,6 +1,6 @@
 { ... }: {
   imports = [
     ./ssh.nix
-    ./wireguard.nix
+    # ./wireguard.nix
   ];
 }

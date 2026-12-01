@@ -30,9 +30,40 @@ in
       description: "Allow nix-cache to be queried"
 
       whitelist:
-        reason: "Nix-cache traffix"
+        reason: "Nix-cache traffic"
         expression:
-          - (evt.Meta.http_path endsWith '.narinfo' or evt.Meta.http_path startsWith "/nar") and evt.Parsed.user_agent contains 'Nix/'
+          - "(evt.Meta.http_path endsWith '.narinfo' || evt.Meta.http_path startsWith '/nar')"
+    '';
+  }
+  rec {
+    filename = "parsers/s02-enrich/whitelist-forgejo.yaml";
+    type = "parser";
+    name = "local/whitelist-forgejo";
+    content = ''
+      name: ${name}
+      description: "Allow git clones from forgejo"
+
+      whitelist:
+        reason: "Forgejo git-clone"
+        expression:
+        - evt.Meta.http_path endsWith "/git-upload-pack" && evt.Meta.http_user_agent startsWith "git"
+    '';
+  }
+  rec {
+    filename = "appsec-configs/cusom/forgejo-git-clone.yaml";
+    type = "appsec";
+    name = "custom/forgejo-clone";
+    content = ''
+      name: ${name}
+
+      inband:
+        pre_eval:
+          - filter: |
+              req.URL.Path endsWith "/git-upload-pack"
+
+            apply:
+              - RemoveInBandRuleByID(901340)
+              - RemoveInBandRuleByID(920420)
     '';
   }
   (
