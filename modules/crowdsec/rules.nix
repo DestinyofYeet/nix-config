@@ -106,7 +106,7 @@ in
       inband:
         pre_eval:
           - filter: |
-              req.Host == "drogen.gratis"
+              req.Host == "${(getConfig "teapot").services.mastodon.localDomain}"
             apply:
               - RemoveInBandRuleByID(920420)
     '';
