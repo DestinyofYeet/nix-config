@@ -50,9 +50,9 @@ in
     '';
   }
   rec {
-    filename = "appsec-configs/cusom/forgejo-git-clone.yaml";
+    filename = "appsec-configs/cusom/forgejo-rules.yaml";
     type = "appsec";
-    name = "custom/forgejo-clone";
+    name = "custom/forgejo-rules";
     content = ''
       name: ${name}
 
@@ -60,39 +60,22 @@ in
         pre_eval:
           - filter: |
               req.URL.Path endsWith "/git-upload-pack"
-
             apply:
               - RemoveInBandRuleByID(901340)
               - RemoveInBandRuleByID(920420)
-    '';
-  }
-  (
-    let
-      rule = ruleType: ''
-        pre_eval:
           - filter: |
               req.Method == "POST" &&
               req.URL.Path == "/api/actions/runner.v1.RunnerService/FetchTask"
             apply:
-              - Remove${ruleType}RuleByID(901340)
-              - Remove${ruleType}RuleByID(920420)
-      '';
-    in
-    rec {
-      filename = "appsec-configs/custom/forgejo-workers.yaml";
-      type = "appsec";
-      name = "custom/forgejo-worker";
-      content = ''
-        name: ${name}
-
-        inband:
-          ${rule "InBand"}
-
-        outofband:
-          ${rule "OutBand"}
-      '';
-    }
-  )
+              - RemoveInBandRuleByID(901340)
+              - RemoveInBandRuleByID(920420)
+          - filter: |
+              req.Host == "git.ole.blue" &&
+              req.URL.Path endsWith ".gitignore"
+            apply:
+              - RemoveInBandRuleByID(930130)
+    '';
+  }
   (
     let
       rule = ruleType: ''
@@ -143,6 +126,20 @@ in
       '';
     }
   )
+  rec {
+    filename = "appsec-configs/custom/mastodon-exclusion.yaml";
+    type = "appsec";
+    name = "custom/mastodon-exclusion";
+    content = ''
+      name: ${name}
+      inband:
+        pre_eval:
+          - filter: |
+              req.Host == "drogen.gratis"
+            apply:
+              - RemoveInBandRuleByID(920420)
+    '';
+  }
 
   # need to find a way to make this "conflict" with an existing rule that gets in simulation mode
   # rec {
