@@ -211,7 +211,6 @@ in
       pdftk
       lldb_19
       nix-output-monitor
-      nvtopPackages.full
       pueue
       # colmena
       poppler
@@ -305,6 +304,7 @@ in
       pv
       libarchive
       davfs2
+      nvtop
     ]
     # ++ luaPkgs
     ++ kdePkgs

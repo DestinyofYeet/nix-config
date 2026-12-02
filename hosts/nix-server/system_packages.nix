@@ -39,7 +39,7 @@
     screen
     zfs
     iotop
-    nvtopPackages.full
+    nvtop
     weston
     tmux
   ];
