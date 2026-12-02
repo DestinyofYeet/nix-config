@@ -387,7 +387,7 @@
               { ... }:
               {
                 capabilities = {
-                  customNixInterpreter.enable = false;
+                  customNixInterpreter.enable = true;
                   hardware = {
                     headless.enable = true;
                   };

@@ -6,6 +6,6 @@
 
     ./packages.nix
     ./nebula.nix
-    ./caches.nix
+    ./nix-conf.nix
   ];
 }
