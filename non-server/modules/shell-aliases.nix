@@ -54,7 +54,7 @@
 
       # "wicat" = "wezterm imgcat";
       # "wssh" = "wezterm ssh";
-      # "wconnect" = "wezterm connect";
+      "wconnect" = "wezterm connect";
 
       "dl-music" = {
         default = "${inputs.squid-api.packages.x86_64-linux.default}/bin/squid-api";
