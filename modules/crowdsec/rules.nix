@@ -22,20 +22,6 @@ in
     '';
   }
   rec {
-    filename = "parsers/s02-enrich/whitelist-nix-cache.yaml";
-    type = "parser";
-    name = "local/whitelist-nix-cache";
-    content = ''
-      name: ${name}
-      description: "Allow nix-cache to be queried"
-
-      whitelist:
-        reason: "Nix-cache traffic"
-        expression:
-          - "(evt.Meta.http_path endsWith '.narinfo' || evt.Meta.http_path startsWith '/nar')"
-    '';
-  }
-  rec {
     filename = "parsers/s02-enrich/whitelist-forgejo.yaml";
     type = "parser";
     name = "local/whitelist-forgejo";
@@ -47,6 +33,20 @@ in
         reason: "Forgejo git-clone"
         expression:
         - evt.Meta.http_path endsWith "/git-upload-pack" && evt.Meta.http_user_agent startsWith "git"
+    '';
+  }
+  rec {
+    filename = "parsers/s02-enrich/whitelist-nix-cache.yaml";
+    type = "parser";
+    name = "local/whitelist-nix-cache";
+    content = ''
+      name: ${name}
+      description: "Allow nix-cache to be queried"
+
+      whitelist:
+        reason: "Nix-cache traffic"
+        expression:
+          - "(evt.Meta.http_path endsWith '.narinfo' || evt.Meta.http_path startsWith '/nar')"
     '';
   }
   rec {
@@ -70,66 +70,37 @@ in
               - RemoveInBandRuleByID(901340)
               - RemoveInBandRuleByID(920420)
           - filter: |
-              req.Host == "git.ole.blue" &&
+              req.Host == "${(getConfig "teapot").services.forgejo.settings.DEFAULT.APP_NAME}" &&
               req.URL.Path endsWith ".gitignore"
             apply:
               - RemoveInBandRuleByID(930130)
     '';
   }
-  (
-    let
-      rule = ruleType: ''
+  rec {
+    filename = "appsec-configs/custom/matrix-rules.yaml";
+    type = "appsec";
+    name = "custom/matrix-rules";
+    content = ''
+      name: ${name}
+
+      inband:
         pre_eval:
           - filter: |
               req.Method == "PUT" &&
               req.URL.Path startsWith "/_matrix/federation/v1/send/"
             apply:
-              - Remove${ruleType}RuleByID(911100)
-      '';
-    in
-    rec {
-      filename = "appsec-configs/custom/matrix-exclusions.yaml";
-      type = "appsec";
-      name = "custom/matrix-exclusions";
-      content = ''
-        name: ${name}
-        inband:
-          ${rule "InBand"}
-
-        outofband:
-          ${rule "OutBand"}
-      '';
-    }
-  )
-  (
-    let
-      rule = ruleType: ''
-        pre_eval:
+              - RemoveInBandRuleByID(911100)
           - filter: |
               req.URL.Path startsWith "/_matrix/client/"
             apply:
-              - Remove${ruleType}RuleByID(901340)
-              - Remove${ruleType}RuleByID(930120)
-      '';
-    in
-    rec {
-      filename = "appsec-configs/custom/matrix-client.yaml";
-      type = "appsec";
-      name = "custom/matrix-client";
-      content = ''
-        name: ${name}
-        inband:
-          ${rule "InBand"}
-
-        outofband:
-          ${rule "OutBand"}
-      '';
-    }
-  )
+              - RemoveInBandRuleByID(901340)
+              - RemoveInBandRuleByID(930120)
+    '';
+  }
   rec {
-    filename = "appsec-configs/custom/mastodon-exclusion.yaml";
+    filename = "appsec-configs/custom/mastodon-rules.yaml";
     type = "appsec";
-    name = "custom/mastodon-exclusion";
+    name = "custom/mastodon-rules";
     content = ''
       name: ${name}
       inband:
@@ -140,31 +111,4 @@ in
               - RemoveInBandRuleByID(920420)
     '';
   }
-
-  # need to find a way to make this "conflict" with an existing rule that gets in simulation mode
-  # rec {
-  #   filename = "scenarios/crowdsecurity/crowdsec-appsec-outofband.yaml";
-  #   type = "scenario";
-  #   name = "custom/crowdsec-appsec-outofband";
-  #   content = ''
-  #     name: ${name}
-  #     description: IP has made more than 30 requests that triggered out-of-band appsec rules
-  #     type: leaky
-  #     filter: evt.Parsed.source == 'crowdsec-appsec' && evt.Appsec.HasOutBandMatches == true && evt.Parsed.outofband_action in ["deny", "drop"]
-  #     blackhole: 2m
-  #     leakspeed: 30s
-  #     capacity: 30
-  #     labels:
-  #       type: exploit
-  #       behavior: "http:exploit"
-  #       remediation: true
-  #       confidence: 1
-  #       spoofable: 0
-  #       classification:
-  #         - attack.T1190
-  #       label: "Triggered multiple OutOfBand CrowdSec AppSec rules"
-  #       service: http
-  #     groupby: "evt.Meta.source_ip"
-  #   '';
-  # }
 ]
