@@ -49,7 +49,6 @@ in
               type = types.enum [
                 "parser"
                 "appsec"
-                "scenario"
               ];
             };
           };
@@ -147,9 +146,18 @@ in
     let
       cfg = config.custom.crowdsec;
 
+      getDir =
+        input:
+        if input == "appsec" then
+          "appsec-configs"
+        else if input == "parser" then
+          "parsers"
+        else
+          throw "unexpected rule type ${input}";
+
       extraRules = builtins.listToAttrs (
         map (x: {
-          name = "crowdsec/${x.filename}";
+          name = "crowdsec/${getDir x.type}/${x.filename}";
           value = {
             text = x.content;
           };

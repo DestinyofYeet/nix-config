@@ -4,7 +4,7 @@ let
 in
 [
   rec {
-    filename = "parsers/s02-enrich/forgejo-actions-whitelist.yaml";
+    filename = "s02-enrich/forgejo-actions-whitelist.yaml";
     # could be set to false
     enable = true;
     type = "parser";
@@ -22,7 +22,7 @@ in
     '';
   }
   rec {
-    filename = "parsers/s02-enrich/whitelist-forgejo.yaml";
+    filename = "s02-enrich/whitelist-forgejo.yaml";
     type = "parser";
     name = "local/whitelist-forgejo";
     content = ''
@@ -36,7 +36,7 @@ in
     '';
   }
   rec {
-    filename = "parsers/s02-enrich/whitelist-nix-cache.yaml";
+    filename = "s02-enrich/whitelist-nix-cache.yaml";
     type = "parser";
     name = "local/whitelist-nix-cache";
     content = ''
@@ -50,7 +50,7 @@ in
     '';
   }
   rec {
-    filename = "appsec-configs/cusom/forgejo-rules.yaml";
+    filename = "${name}.yaml";
     type = "appsec";
     name = "custom/forgejo-rules";
     content = ''
@@ -77,7 +77,7 @@ in
     '';
   }
   rec {
-    filename = "appsec-configs/custom/matrix-rules.yaml";
+    filename = "${name}.yaml";
     type = "appsec";
     name = "custom/matrix-rules";
     content = ''
@@ -98,7 +98,7 @@ in
     '';
   }
   rec {
-    filename = "appsec-configs/custom/mastodon-rules.yaml";
+    filename = "${name}.yaml";
     type = "appsec";
     name = "custom/mastodon-rules";
     content = ''
@@ -109,6 +109,22 @@ in
               req.Host == "${(getConfig "teapot").services.mastodon.localDomain}"
             apply:
               - RemoveInBandRuleByID(920420)
+    '';
+  }
+  rec {
+    filename = "${name}.yaml";
+    type = "appsec";
+    name = "custom/stalwart";
+    content = ''
+      name: ${name}
+
+      inband:
+        pre_eval:
+          - filter: |
+              req.Method == "POST" &&
+              req.Host == "mail.ole.blue"
+            apply:
+              - RemoveInBandRuleByID(932115)
     '';
   }
 ]
