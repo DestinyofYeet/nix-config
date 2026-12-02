@@ -163,8 +163,6 @@
         authentication = "plain";
         port = 465;
       };
-
-      aliases = flake.nixosConfigurations."teapot".config.mailserver.accounts."ole@ole.blue".aliases;
     };
   };
 }
