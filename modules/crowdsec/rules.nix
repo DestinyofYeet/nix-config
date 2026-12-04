@@ -127,4 +127,19 @@ in
               - RemoveInBandRuleByID(932115)
     '';
   }
+  rec {
+    filename = "${name}.yaml";
+    type = "appsec";
+    name = "custom/mealie-rules";
+    content = ''
+      name: ${name}
+
+      inband:
+        pre_eval:
+          - filter: |
+              req.Host == "recipes.ole.blue"
+            apply:
+              - RemoveInBandRuleByID(911100)
+    '';
+  }
 ]
