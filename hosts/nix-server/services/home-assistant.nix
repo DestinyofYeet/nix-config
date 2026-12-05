@@ -29,24 +29,24 @@ in
 
   services.home-assistant = {
     enable = true;
-    package = pkgs.home-assistant.override {
-      packageOverrides = (
-        self: super: {
-          pycountry = pkgs.python314Packages.pycountry.overridePythonAttrs (old: rec {
-            version = "24.6.1";
+    # package = pkgs.home-assistant.override {
+    #   packageOverrides = (
+    #     self: super: {
+    #       pycountry = pkgs.python314Packages.pycountry.overridePythonAttrs (old: rec {
+    #         version = "24.6.1";
 
-            # pycountry got updated which breaks radios which breaks home-assistant :)
-            src = pkgs.fetchFromGitHub {
-              owner = "pycountry";
-              repo = "pycountry";
-              tag = version;
-              hash = "sha256-4YVPh6OGWguqO9Ortv+vAejxx7WLs4u0SVLv8JlKSWM=";
-            };
+    #         # pycountry got updated which breaks radios which breaks home-assistant :)
+    #         src = pkgs.fetchFromGitHub {
+    #           owner = "pycountry";
+    #           repo = "pycountry";
+    #           tag = version;
+    #           hash = "sha256-4YVPh6OGWguqO9Ortv+vAejxx7WLs4u0SVLv8JlKSWM=";
+    #         };
 
-          });
-        }
-      );
-    };
+    #       });
+    #     }
+    #   );
+    # };
     extraComponents = [
       "history"
       "mqtt"
@@ -58,6 +58,8 @@ in
       "ping"
 
       "isal"
+      "music_assistant"
+      "go2rtc"
 
       # Components required to complete the onboarding
       "analytics"
@@ -103,10 +105,11 @@ in
     # ) config.services.home-assistant.package.availableComponents;
 
     config = {
-      http = {
-        server_host = "127.0.0.1";
-        server_port = 8124;
-      };
+      # not configured through config anymore
+      # http = {
+      #   server_host = "127.0.0.1";
+      #   server_port = 8124;
+      # };
 
       homeassistant = {
         time_zone = "Europe/Berlin";
@@ -144,7 +147,7 @@ in
           haConfig = config.services.home-assistant.config.http;
         in
         {
-          proxyPass = "http://${haConfig.server_host}:${toString haConfig.server_port}";
+          proxyPass = "http://127.0.0.1:8124";
           proxyWebsockets = true;
         };
       extraConfig = ''

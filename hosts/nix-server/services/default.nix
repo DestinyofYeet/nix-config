@@ -61,7 +61,8 @@
     # ./zabbix.nix
     # ./photoprism.nix
     # ./sunshine.nix
-    # ./home-assistant.nix
+    ./home-assistant.nix
+    # ./home-assistant-container.nix
     ./minecraft
     ./jellyseer.nix
     ./recyclarr.nix
@@ -77,7 +78,6 @@
     ./vaultwardenOverride.nix
     ./authentikOverride.nix
     ./actual.nix
-    ./home-assistant-container.nix
     ./scrutiny.nix
 
     (import ../../parts/gatus/gatus.nix {
@@ -85,5 +85,6 @@
       filter = [ "ankisync.local.ole.blue" ];
     })
     ./gatus.nix
+    ./ollama.nix
   ];
 }

@@ -65,7 +65,7 @@ in
               - RemoveInBandRuleByID(920420)
           - filter: |
               req.Method == "POST" &&
-              req.URL.Path == "/api/actions/runner.v1.RunnerService/FetchTask"
+              req.URL.Path startsWith "/api/actions/runner.v1.RunnerService"
             apply:
               - RemoveInBandRuleByID(901340)
               - RemoveInBandRuleByID(920420)
