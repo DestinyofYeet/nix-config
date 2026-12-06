@@ -63,19 +63,19 @@ in
           - filter: |
               req.URL.Path endsWith "/git-upload-pack"
             apply:
-              - RemoveInBandRuleByID(901340)
-              - RemoveInBandRuleByID(920420)
+              - ${removeRuleId 901340}
+              - ${removeRuleId 920420}
           - filter: |
               req.Method == "POST" &&
               req.URL.Path startsWith "/api/actions/runner.v1.RunnerService"
             apply:
-              - RemoveInBandRuleByID(901340)
-              - RemoveInBandRuleByID(920420)
+              - ${removeRuleId 901340}
+              - ${removeRuleId 920420}
           - filter: |
               req.Host == "${(getConfig "teapot").services.forgejo.settings.DEFAULT.APP_NAME}" &&
               req.URL.Path endsWith ".gitignore"
             apply:
-              - RemoveInBandRuleByID(930130)
+              - ${removeRuleId 930130}
     '';
   }
   rec {
@@ -91,12 +91,12 @@ in
               req.Method == "PUT" &&
               req.URL.Path startsWith "/_matrix/federation/v1/send/"
             apply:
-              - RemoveInBandRuleByID(911100)
+              - ${removeRuleId 911100}
           - filter: |
               req.URL.Path startsWith "/_matrix/client/"
             apply:
-              - RemoveInBandRuleByID(901340)
-              - RemoveInBandRuleByID(930120)
+              - ${removeRuleId 901340}
+              - ${removeRuleId 930120}
     '';
   }
   rec {
@@ -110,7 +110,7 @@ in
           - filter: |
               req.Host == "${(getConfig "teapot").services.mastodon.localDomain}"
             apply:
-              - RemoveInBandRuleByID(920420)
+              - ${removeRuleId 920420}
     '';
   }
   rec {
@@ -126,7 +126,7 @@ in
               req.Method == "POST" &&
               req.Host == "mail.ole.blue"
             apply:
-              - RemoveInBandRuleByID(932115)
+              - ${removeRuleId 932115}
     '';
   }
   rec {
@@ -141,7 +141,7 @@ in
           - filter: |
               req.Host == "recipes.ole.blue"
             apply:
-              - RemoveInBandRuleByID(911100)
+              - ${removeRuleId 911100}
     '';
   }
   rec {
