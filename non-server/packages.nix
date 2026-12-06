@@ -305,6 +305,7 @@ in
       libarchive
       davfs2
       nvtop
+      jellyfin-desktop
     ]
     # ++ luaPkgs
     ++ kdePkgs
