@@ -1,6 +1,8 @@
 { flake }:
 let
   getConfig = hostname: flake.nixosConfigurations.${hostname}.config;
+
+  removeRuleId = id: "RemoveInBandRuleByID(${toString id})";
 in
 [
   rec {
@@ -140,6 +142,22 @@ in
               req.Host == "recipes.ole.blue"
             apply:
               - RemoveInBandRuleByID(911100)
+    '';
+  }
+  rec {
+    filename = "${name}.yaml";
+    type = "appsec";
+    name = "custom/strichliste-demo";
+    content = ''
+      name: ${name}
+
+      inband:
+        pre_eval:
+          - filter: |
+              req.Host == "demo.strichliste.rs"
+            apply:
+              - ${removeRuleId 920180}
+              - ${removeRuleId 920420}
     '';
   }
 ]
