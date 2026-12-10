@@ -306,6 +306,7 @@ in
       davfs2
       nvtop
       jellyfin-desktop
+      opencode
     ]
     # ++ luaPkgs
     ++ kdePkgs
