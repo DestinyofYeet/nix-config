@@ -52,6 +52,20 @@ in
     '';
   }
   rec {
+    filename = "s02-enrich/matrix-rules.yaml";
+    type = "parser";
+    name = "local/whitelist-matrix";
+    content = ''
+      name: ${name}
+      description: "Allow matrix traffic"
+
+      whitelist:
+        reason: "Matrix traffic"
+        expression:
+          - evt.Meta.http_path startsWith "/_matrix/client"
+    '';
+  }
+  rec {
     filename = "${name}.yaml";
     type = "appsec";
     name = "custom/forgejo-rules";
@@ -98,6 +112,7 @@ in
               - ${removeRuleId 901340}
               - ${removeRuleId 930120}
               - ${removeRuleId 911100}
+              - ${removeRuleId 942290}
     '';
   }
   rec {
