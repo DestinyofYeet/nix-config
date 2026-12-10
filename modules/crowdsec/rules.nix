@@ -97,6 +97,7 @@ in
             apply:
               - ${removeRuleId 901340}
               - ${removeRuleId 930120}
+              - ${removeRuleId 911100}
     '';
   }
   rec {
