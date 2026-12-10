@@ -3,6 +3,7 @@ rec {
     wattson = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEHeF66q9/UKixJjXGjYXTlwrYcSfMVaYD+W/3pJ+4DP ole@wattson";
     main = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKC+o4K+CbcAYSGz+8KWqsm3r878EK2wDSHplFbULwQv ole@main";
     kartoffelkiste = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA2jyQTUDWYpICbxVXL8RMt1ZemWQKf6wy/4jNnd6EmP ole@kartoffelkiste";
+    handy = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMIwOaeAekpqZVmDluSflTpDGRZS4EaIRJuDEpB211gC";
   };
 
   hosts = {
@@ -56,5 +57,6 @@ rec {
     wattson
     main
     kartoffelkiste
+    handy
   ];
 }
