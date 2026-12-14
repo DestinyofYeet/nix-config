@@ -376,6 +376,8 @@ in
 
           "Philips Consumer Electronics Company PHL 240B9 AU12220000844" = fsim_common;
 
+          "Philips Consumer Electronics Company PHL 240B9 AU12220000842" = fsim_common;
+
           "eDP-1" = {
             position = {
               y = 1200;
