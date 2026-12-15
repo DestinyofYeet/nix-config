@@ -143,6 +143,12 @@ in
               req.Host == "mail.ole.blue"
             apply:
               - ${removeRuleId 932115}
+
+          - filter: |
+              req.Host == "webmail.ole.blue" &&
+              req.URL.Path startsWith "/jmap"
+            apply:
+              - ${removeRuleId 921120}
     '';
   }
   rec {
