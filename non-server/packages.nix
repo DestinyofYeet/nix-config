@@ -307,6 +307,7 @@ in
       nvtop
       jellyfin-desktop
       opencode
+      claude-code
     ]
     # ++ luaPkgs
     ++ kdePkgs
