@@ -202,7 +202,7 @@
 
     noctalia = {
       url = "github:noctalia-dev/noctalia-shell";
-      inputs.nixpkgs.follows = "nixpkgs";
+      # inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/develop";

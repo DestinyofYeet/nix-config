@@ -5,7 +5,7 @@
 {
   imports = [
     ../common
-    ./vr.nix
+    # ./vr.nix
     # ./vpn.nix
     ./agenix.nix
     ./swap.nix

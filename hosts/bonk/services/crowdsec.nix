@@ -151,6 +151,10 @@ in
       apiPort = toString config.custom.crowdsec.mainServer.listen.apiPort;
     in
     ''
+      iptables -t nat -D PREROUTING -i nebula.yeet -j VPN_REDIRECT 2>/dev/null || true
+      iptables -t nat -F VPN_REDIRECT 2>/dev/null || true
+      iptables -t nat -X VPN_REDIRECT 2>/dev/null || true
+
       iptables -t nat -N VPN_REDIRECT
       iptables -t nat -A VPN_REDIRECT \
           -d ${vpnMachines.${config.networking.hostName}.ip} \
