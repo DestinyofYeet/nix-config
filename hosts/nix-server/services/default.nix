@@ -85,6 +85,5 @@
       filter = [ "ankisync.local.ole.blue" ];
     })
     ./gatus.nix
-    ./ollama.nix
   ];
 }
