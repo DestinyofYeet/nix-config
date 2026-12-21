@@ -213,7 +213,7 @@ in
 
       (mkHost {
         host = "fsim.pedro";
-        hostname = "im-srv-004.hs-regensburg.de";
+        hostname = "193.254.184.23";
         user = "beo45216";
         ident = "ssh-key-fsim-pedro";
         port = 8080;
