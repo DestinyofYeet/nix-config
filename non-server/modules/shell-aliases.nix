@@ -53,7 +53,7 @@
       };
 
       # "wicat" = "wezterm imgcat";
-      # "wssh" = "wezterm ssh";
+      "wssh" = "wezterm ssh";
       "wconnect" = "wezterm connect";
 
       "dl-music" = {
