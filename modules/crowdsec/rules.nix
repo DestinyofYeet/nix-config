@@ -3,6 +3,14 @@ let
   getConfig = hostname: flake.nixosConfigurations.${hostname}.config;
 
   removeRuleId = id: "RemoveInBandRuleByID(${toString id})";
+
+  request = {
+    method = "req.Method";
+    url = {
+      path = "req.URL.Path";
+    };
+    host = "req.Host";
+  };
 in
 [
   rec {
@@ -75,19 +83,19 @@ in
       inband:
         pre_eval:
           - filter: |
-              req.URL.Path endsWith "/git-upload-pack"
+              ${request.url.path} endsWith "/git-upload-pack"
             apply:
               - ${removeRuleId 901340}
               - ${removeRuleId 920420}
           - filter: |
-              req.Method == "POST" &&
-              req.URL.Path startsWith "/api/actions/runner.v1.RunnerService"
+              ${request.method} == "POST" &&
+              ${request.url.path} startsWith "/api/actions/runner.v1.RunnerService"
             apply:
               - ${removeRuleId 901340}
               - ${removeRuleId 920420}
           - filter: |
-              req.Host == "${(getConfig "teapot").services.forgejo.settings.DEFAULT.APP_NAME}" &&
-              req.URL.Path endsWith ".gitignore"
+              ${request.host} == "${(getConfig "teapot").services.forgejo.settings.DEFAULT.APP_NAME}" &&
+              ${request.url.path} endsWith ".gitignore"
             apply:
               - ${removeRuleId 930130}
     '';
@@ -102,12 +110,12 @@ in
       inband:
         pre_eval:
           - filter: |
-              req.Method == "PUT" &&
-              req.URL.Path startsWith "/_matrix/federation/v1/send/"
+              ${request.method} == "PUT" &&
+              ${request.url.path} startsWith "/_matrix/federation/v1/send/"
             apply:
               - ${removeRuleId 911100}
           - filter: |
-              req.URL.Path startsWith "/_matrix/client/"
+              ${request.url.path} startsWith "/_matrix/client/"
             apply:
               - ${removeRuleId 901340}
               - ${removeRuleId 930120}
@@ -124,7 +132,7 @@ in
       inband:
         pre_eval:
           - filter: |
-              req.Host == "${(getConfig "teapot").services.mastodon.localDomain}"
+              ${request.host} == "${(getConfig "teapot").services.mastodon.localDomain}"
             apply:
               - ${removeRuleId 920420}
     '';
@@ -139,14 +147,15 @@ in
       inband:
         pre_eval:
           - filter: |
-              req.Method == "POST" &&
-              req.Host == "mail.ole.blue"
+              ${request.method} == "POST" &&
+              ${request.host} == "mail.ole.blue"
             apply:
               - ${removeRuleId 932115}
+              - ${removeRuleId 932120}
 
           - filter: |
-              req.Host == "webmail.ole.blue" &&
-              req.URL.Path startsWith "/jmap"
+              ${request.host} == "webmail.ole.blue" &&
+              ${request.url.path} startsWith "/jmap"
             apply:
               - ${removeRuleId 921120}
     '';
@@ -161,7 +170,7 @@ in
       inband:
         pre_eval:
           - filter: |
-              req.Host == "recipes.ole.blue"
+              ${request.host} == "recipes.ole.blue"
             apply:
               - ${removeRuleId 911100}
     '';
@@ -176,10 +185,26 @@ in
       inband:
         pre_eval:
           - filter: |
-              req.Host == "demo.strichliste.rs"
+              ${request.host} == "demo.strichliste.rs"
             apply:
               - ${removeRuleId 920180}
               - ${removeRuleId 920420}
+    '';
+  }
+  rec {
+    filename = "${name}.yaml";
+    type = "appsec";
+    name = "custom/vaultwarden";
+    content = ''
+      name: ${name}
+
+      inband:
+        pre_eval:
+          - filter: |
+              ${request.host} == "vault.ole.blue"
+            apply:
+              - ${removeRuleId 911100}
+              - ${removeRuleId 932125}
     '';
   }
 ]
