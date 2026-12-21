@@ -1,6 +1,7 @@
 {
   config,
   secretStore,
+  pkgs,
   ...
 }:
 let
@@ -16,6 +17,7 @@ in
     enable = true;
     port = 8961;
     hostname = "localhost";
+    package = pkgs.callPackage ../../../options/pkgs/bulwark.nix { };
 
     admin = {
       passwordHashFile = config.age.secrets.admin-hash.path;

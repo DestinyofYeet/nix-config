@@ -1,0 +1,24 @@
+diff --git a/app/(main)/layout.tsx b/app/(main)/layout.tsx
+index 698ffa739..d46869a6d 100644
+--- a/app/(main)/layout.tsx
++++ b/app/(main)/layout.tsx
+@@ -1,6 +1,6 @@
+ import type { Metadata, Viewport } from "next";
+ import { getLocaleDirection } from "@/i18n/direction";
+-import { Hanken_Grotesk } from "next/font/google";
++import localFont from "next/font/local";
+ import { headers } from "next/headers";
+ import { getLocale, getTranslations } from "next-intl/server";
+ import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
+@@ -48,9 +48,9 @@ async function resolveRequestLocale(): Promise<string> {
+ // The "Flat fields" theme's family. Not preloaded and no metric-adjusted
+ // fallback: the file is only fetched once that theme renders text in it, and
+ // scripts Hanken does not cover fall through to the theme's system stack.
+-const hankenGrotesk = Hanken_Grotesk({
++const hankenGrotesk = localFont({
++  src: "../fonts/HankenGrotesk.ttf",
+   variable: "--font-hanken",
+-  subsets: ["latin", "latin-ext"],
+   display: "swap",
+   preload: false,
+   adjustFontFallback: false,

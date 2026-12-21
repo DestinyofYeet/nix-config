@@ -158,6 +158,13 @@ in
               ${request.url.path} startsWith "/jmap"
             apply:
               - ${removeRuleId 921120}
+
+          - filter: |
+              ${request.host} == "webmail.ole.blue" &&
+              ${request.url.path} startsWith "/api"
+            apply:
+              - ${removeRuleId 901340}
+              - ${removeRuleId 932260}
     '';
   }
   rec {
