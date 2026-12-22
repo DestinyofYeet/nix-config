@@ -74,6 +74,20 @@ in
     '';
   }
   rec {
+    filename = "s02-enrich/mail-rules.yaml";
+    type = "parser";
+    name = "local/mail-rules";
+    content = ''
+      name: ${name}
+      description: "Allow mail traffic"
+
+      whitelist:
+        reason: "Mail traffix"
+        expression:
+        - evt.Meta.http_path startsWith "/jmap" && evt.Meta.http_verb == "POST"
+    '';
+  }
+  rec {
     filename = "${name}.yaml";
     type = "appsec";
     name = "custom/forgejo-rules";
@@ -163,6 +177,7 @@ in
               ${request.host} == "webmail.ole.blue" &&
               ${request.url.path} startsWith "/api"
             apply:
+              - ${removeRuleId 911100}
               - ${removeRuleId 901340}
               - ${removeRuleId 932260}
     '';
