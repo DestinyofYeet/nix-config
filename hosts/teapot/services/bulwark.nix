@@ -26,6 +26,10 @@ in
     settings = {
       appName = "Webmail";
       jmapServerUrl = "https://mail.ole.blue";
+
+      # for oauth to really work, set the clientId in stalwart too
+      # and also run `stalwart-cli update application jqjmo1fmaaab --field oauthClientId='<oauthId>'`
+      # then restart stalwart
       oauth = {
         enabled = true;
         only = true;
