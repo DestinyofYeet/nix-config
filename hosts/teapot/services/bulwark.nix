@@ -30,6 +30,7 @@ in
       jmapServerUrl = "https://mail.ole.blue";
       oauth = {
         enabled = true;
+        only = true;
         issuerUrl = "https://idp.ole.blue/application/o/mail/";
         clientId = "S7njab22U6dOpMfUh704YTtT5TAFF5A5KP5BxA3M";
         clientSecretFile = config.age.secrets.bulwark-oidc-secret.path;
