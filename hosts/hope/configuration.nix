@@ -1,12 +1,5 @@
 { lib, ... }: {
 
-  imports = [
-    ../parts/ha-vm/services
-    ../../baseline
-    ./services
-    ./hardware.nix
-  ];
-
   system.stateVersion = "26.05";
   networking = {
     hostName = "hope";

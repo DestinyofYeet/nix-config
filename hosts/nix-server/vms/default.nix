@@ -92,6 +92,8 @@ in
             ../../../baseline/nebula.nix
             ../../../options/capabilities/options.nix
             ../../parts/ha-vm
+            ../../../options/netbird-client
+            ../../parts/netbird-client
           ];
 
           services.nginx.enable = true;

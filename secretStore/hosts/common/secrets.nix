@@ -9,6 +9,8 @@ let
     keys.hosts.bonk.vms.ha-vm.hostKey
     keys.hosts.hope.hostKey
     keys.hosts.fate.hostKey
+    keys.hosts.main.hostKey
+    keys.hosts.wattson.hostKey
   ];
 in
 {
@@ -31,4 +33,6 @@ in
   "bulwark-admin-hash.age".publicKeys = authed;
   "bulwark-session-secret-key.age".publicKeys = authed;
   "stalwart-prometheus-pw.age".publicKeys = authed;
+
+  "netbird-setup-key.age".publicKeys = authed;
 }

@@ -88,6 +88,20 @@ in
     '';
   }
   rec {
+    filename = "s02-enrich/netbird.yaml";
+    type = "parser";
+    name = "local/netbird-rules";
+    content = ''
+      name: ${name}
+      description: "Allow netbird traffic"
+
+      whitelist:
+        reason: "Netbird traffic"
+        expression:
+        - evt.Meta.http_path startsWith "/management" || evt.Meta.http_path startsWith "/signalexchange.SignalExchange"
+    '';
+  }
+  rec {
     filename = "${name}.yaml";
     type = "appsec";
     name = "custom/forgejo-rules";
@@ -227,6 +241,26 @@ in
             apply:
               - ${removeRuleId 911100}
               - ${removeRuleId 932125}
+    '';
+  }
+  rec {
+    filename = "${name}.yaml";
+    type = "appsec";
+    name = "custom/netbird";
+    content = ''
+      name: ${name}
+
+      inband:
+        pre_eval:
+          - filter: |
+              ${request.host} == "netbird.ole.blue" &&
+              (
+                ${request.url.path} startsWith "/management" ||
+                ${request.url.path} startsWith "/signalexchange"
+              )
+            apply:
+            - ${removeRuleId 901340}
+
     '';
   }
 ]

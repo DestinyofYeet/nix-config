@@ -271,6 +271,7 @@
         agenix.nixosModules.default
 
         ./options/capabilities/options.nix
+        ./options/netbird-client
 
         inputs.microvm-nix.nixosModules.host
 

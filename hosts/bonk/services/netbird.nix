@@ -31,6 +31,7 @@ in
       AUTH_AUDIENCE = clientId;
       AUTH_REDIRECT_URI = "/nb-auth";
       AUTH_SILENT_REDIRECT_URI = "/nb-silent-auth";
+      AUTH_SUPPORTED_SCOPES = "openid profile email offline_access";
     };
 
     management = {

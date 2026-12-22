@@ -1,4 +1,9 @@
-{ ... }:
+{
+  rlib,
+  lib,
+  config,
+  ...
+}:
 let
   interface = "ens18";
   microvm-name = "microvm-bridge";
@@ -11,36 +16,41 @@ in
       Name = microvm-name;
     };
 
-    networks = {
-      "10-external" = {
-        matchConfig.Name = interface;
-        address = [ "5.83.152.153/32" ];
+    networks = rlib.mkMerge [
+      {
+        "10-external" = {
+          matchConfig.Name = interface;
+          address = [ "5.83.152.153/32" ];
 
-        routes = [
-          {
-            Destination = "0.0.0.0/0";
-            Gateway = "37.114.36.0";
-            GatewayOnLink = true;
-          }
-          { Destination = "37.114.36.0/32"; }
-        ];
+          routes = [
+            {
+              Destination = "0.0.0.0/0";
+              Gateway = "37.114.36.0";
+              GatewayOnLink = true;
+            }
+            { Destination = "37.114.36.0/32"; }
+          ];
 
-        dns = [
-          "1.1.1.1"
-          "8.8.8.8"
-        ];
-      };
+          dns = [
+            "1.1.1.1"
+            "8.8.8.8"
+          ];
+        };
 
-      "10-microvm" = {
-        matchConfig.Name = microvm-name;
-        addresses = [ { Address = "192.168.3.1/24"; } ];
-      };
+      }
 
-      "11-microvm" = {
-        matchConfig.Name = "vm-*";
-        networkConfig.Bridge = microvm-name;
-      };
-    };
+      (rlib.mkIf (lib.custom.vm.microvmEnabled config) {
+        "10-microvm" = {
+          matchConfig.Name = microvm-name;
+          addresses = [ { Address = "192.168.3.1/24"; } ];
+        };
+
+        "11-microvm" = {
+          matchConfig.Name = "vm-*";
+          networkConfig.Bridge = microvm-name;
+        };
+      })
+    ];
   };
 
   networking = {
@@ -55,7 +65,7 @@ in
     nat = {
       enable = true;
       externalInterface = interface;
-      internalInterfaces = [ microvm-name ];
+      internalInterfaces = [ ] ++ lib.optionals (lib.custom.vm.microvmEnabled config) [ microvm-name ];
     };
   };
 

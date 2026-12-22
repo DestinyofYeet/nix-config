@@ -19,6 +19,7 @@
     ./background.nix
     ./greeter.nix
     ./boot_animation.nix
+    ./vpn.nix
   ];
 
   # Configure network proxy if necessary
