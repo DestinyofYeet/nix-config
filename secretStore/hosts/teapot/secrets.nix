@@ -51,8 +51,6 @@ in
   "stalwart-db.age".publicKeys = authed;
   "stalwart-ldap.age".publicKeys = authed;
 
-  "bulwark-oidc-secret.age".publicKeys = authed;
-
   "mollysocket-env.age".publicKeys = authed;
 
   "crowdsec-nginx-bouncer-key.age".publicKeys = authed;
