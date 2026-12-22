@@ -15,6 +15,7 @@
     (import ../../parts/gatus/gatus.nix { domain = "status.uwuwhatsthis.de"; })
     # ./nix-notify.nix
     ./crowdsec.nix
+    ./netbird.nix
   ];
 
   services.smartd.enable = lib.mkForce false;
