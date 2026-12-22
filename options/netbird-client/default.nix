@@ -59,6 +59,8 @@ in
       ];
     };
 
+    services.resolved.enable = true;
+
     services.netbird.clients.${cfg.name} = {
       inherit (cfg) port interface;
 

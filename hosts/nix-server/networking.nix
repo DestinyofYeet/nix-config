@@ -117,15 +117,10 @@ in
       };
     };
 
-  services.resolved.enable = false;
-
-  environment.etc."resolv.conf" = {
-    source = pkgs.writeText "resolv.conf" ''
-      # Set in /etc/nixos/system_networking.nix
-      nameserver 127.0.0.1
-      nameserver 9.9.9.9
-    '';
-  };
+  networking.nameservers = [
+    "127.0.0.1"
+    "9.9.9.9"
+  ];
 
   networking.firewall.enable = false;
 }
