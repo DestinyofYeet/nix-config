@@ -56,7 +56,7 @@ in
           };
         }
       );
-      default = import ./default_rules.nix { inherit flake; };
+      default = import ./rules.nix { inherit flake; };
     };
 
     client = {
@@ -161,12 +161,14 @@ in
         map (x: {
           name = "crowdsec/${getDir x.type}/${baseNameOf x.name}.yaml";
           value = {
-            source = pkgs.writers.writeYAML "rule-${x.type}-${baseNameOf x.name}.yaml" (
-              {
-                name = x.name;
-                description = if x.description != null then x.description else null;
-              }
-              // x.content
+            source = (
+              pkgs.writers.writeYAML "rule-${x.type}-${baseNameOf x.name}.yaml" (
+                {
+                  name = x.name;
+                }
+                // lib.optionalAttrs (x.description != null) { inherit (x) description; }
+                // x.content
+              )
             );
           };
         }) (builtins.filter (x: x.enable) cfg.rules)
@@ -177,9 +179,17 @@ in
       systemd.services.crowdsec.reloadTriggers = [ (builtins.toJSON extraRules) ];
       environment.etc = extraRules;
 
-      assertions = lib.map (rule: {
-        assertion = rule.type == "parser" -> rule.description != null;
-        message = "custom.crowdsec.rules: Rule ${rule.name}: description may not be null on parser types";
-      }) cfg.rules;
+      assertions = lib.flatten (
+        lib.map (rule: [
+          {
+            assertion = rule.type == "parser" -> rule.description != null;
+            message = "custom.crowdsec.rules: Rule ${rule.name}: description may not be null on parser types";
+          }
+          {
+            assertion = rule.type == "appsec" -> rule.description == null;
+            message = "custom.crowdsec.rules: Rule ${rule.name}: description must be null on appsec types";
+          }
+        ]) cfg.rules
+      );
     };
 }

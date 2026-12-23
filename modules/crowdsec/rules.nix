@@ -60,7 +60,6 @@ in
         ];
       };
     };
-    enable = false;
   }
   {
     type = "parser";
@@ -74,7 +73,6 @@ in
         ];
       };
     };
-    enable = false;
   }
   {
     type = "parser";
@@ -88,7 +86,6 @@ in
         ];
       };
     };
-    enable = false;
   }
   {
     type = "parser";
@@ -102,7 +99,6 @@ in
         ];
       };
     };
-    enable = false;
   }
   {
     type = "appsec";
@@ -230,7 +226,6 @@ in
         ];
       };
     };
-    enable = false;
   }
   {
     type = "appsec";
