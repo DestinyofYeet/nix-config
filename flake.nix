@@ -283,7 +283,7 @@
       ];
 
       serverModules = [
-        ./options/crowdsec
+        ./modules/crowdsec
       ];
 
       non-server-modules = [

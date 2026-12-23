@@ -1,5 +1,6 @@
 {
   lib,
+  pkgs,
   rlib,
   config,
   inputs,
@@ -28,16 +29,17 @@ in
       type = types.listOf (
         types.submodule {
           options = {
-            filename = mkOption {
-              type = types.str;
-            };
 
             name = mkOption {
               type = types.str;
             };
 
+            description = mkOption {
+              type = types.nullOr types.str;
+            };
+
             content = mkOption {
-              type = types.lines;
+              type = types.attrs;
             };
 
             enable = mkOption {
@@ -54,7 +56,7 @@ in
           };
         }
       );
-      default = import ../../modules/crowdsec/rules.nix { inherit flake; };
+      default = import ./default_rules.nix { inherit flake; };
     };
 
     client = {
@@ -149,17 +151,23 @@ in
       getDir =
         input:
         if input == "appsec" then
-          "appsec-configs"
+          "appsec-configs/custom"
         else if input == "parser" then
-          "parsers"
+          "parsers/s02-enrich"
         else
           throw "unexpected rule type ${input}";
 
       extraRules = builtins.listToAttrs (
         map (x: {
-          name = "crowdsec/${getDir x.type}/${x.filename}";
+          name = "crowdsec/${getDir x.type}/${baseNameOf x.name}.yaml";
           value = {
-            text = x.content;
+            source = pkgs.writers.writeYAML "rule-${x.type}-${baseNameOf x.name}.yaml" (
+              {
+                name = x.name;
+                description = if x.description != null then x.description else null;
+              }
+              // x.content
+            );
           };
         }) (builtins.filter (x: x.enable) cfg.rules)
       );
@@ -168,5 +176,10 @@ in
     lib.mkIf (cfg.enable) {
       systemd.services.crowdsec.reloadTriggers = [ (builtins.toJSON extraRules) ];
       environment.etc = extraRules;
+
+      assertions = lib.map (rule: {
+        assertion = rule.type == "parser" -> rule.description != null;
+        message = "custom.crowdsec.rules: Rule ${rule.name}: description may not be null on parser types";
+      }) cfg.rules;
     };
 }

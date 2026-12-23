@@ -13,7 +13,6 @@ let
 
 in
 lib.mkIf (cfg.enable && cfgTop.enable) {
-
   services.crowdsec = {
     enable = true;
     autoUpdateService = true;
