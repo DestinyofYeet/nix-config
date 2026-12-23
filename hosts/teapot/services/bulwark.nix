@@ -35,7 +35,7 @@ in
         only = true;
         issuerUrl = "https://idp.ole.blue/application/o/mail/";
         clientId = "S7njab22U6dOpMfUh704YTtT5TAFF5A5KP5BxA3M";
-        scopes = "openid email profile urn:stalwart:oauth:scope:security urn:stalwart:oauth:scope:settings";
+        scopes = "openid email profile offline_access urn:stalwart:oauth:scope:security urn:stalwart:oauth:scope:settings";
       };
 
       sessionSecretFile = config.age.secrets.session-secret.path;

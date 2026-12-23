@@ -180,12 +180,10 @@ in
             apply:
               - ${removeRuleId 932115}
               - ${removeRuleId 932120}
-
-          - filter: |
-              ${request.host} == "webmail.ole.blue" &&
-              ${request.url.path} startsWith "/jmap"
-            apply:
-              - ${removeRuleId 921120}
+              - ${removeRuleId 941100}
+              - ${removeRuleId 941160}
+              - ${removeRuleId 930120}
+              - ${removeRuleId 941160}
 
           - filter: |
               ${request.host} == "webmail.ole.blue" &&

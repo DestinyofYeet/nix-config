@@ -46,8 +46,9 @@ in
       ];
 
       environment = {
-        STALWART_RECOVERY_MODE_PORT = "8962";
+        # STALWART_RECOVERY_MODE_PORT = "6852";
         # STALWART_RECOVERY_MODE = "1";
+        # STALWART_RECOVERY_ADMIN = "recadmin:<changeme>";
       };
 
       serviceConfig = {
