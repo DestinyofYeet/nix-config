@@ -186,17 +186,20 @@ in
               ${request.method} == "POST" &&
               ${request.host} == "mail.ole.blue"
             '';
-            apply = [
-              (removeRuleId 932115)
-              (removeRuleId 932120)
-              (removeRuleId 941100)
-              (removeRuleId 941160)
-              (removeRuleId 930120)
-              (removeRuleId 941160)
-              (removeRuleId 920420)
-              (removeRuleId 921130)
-              (removeRuleId 941130)
-              (removeRuleId 941180)
+            apply = removeRules [
+              932115
+              932120
+              941100
+              941160
+              930120
+              941160
+              920420
+              921130
+              941130
+              941180
+              932370
+              942550
+              942290
             ];
           }
           {
