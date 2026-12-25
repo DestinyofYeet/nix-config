@@ -1,8 +1,24 @@
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 
 let
   root-domain = "nix-server.infra.wg";
   ip = "192.168.1.1";
+
+  nebulaIp = (import ../../../custom/nebula/machines.nix).${config.networking.hostName}.ip;
+
+  # Addresses unbound serves DNS on. Deliberately not 0.0.0.0: that would also
+  # grab 127.0.0.53:53, which systemd-resolved's stub needs (resolved routes
+  # nb.ole.blue to netbird and everything else to unbound on 127.0.0.1).
+  # nb0 is left out too, netbird runs its own resolver there.
+  listen-addresses = [
+    "127.0.0.1"
+    "::1"
+    ip # enp42s0, home LAN
+    "192.168.3.1" # microvm-bridge
+    nebulaIp # nebula.yeet
+    "10.100.0.4" # wg0
+    "172.17.0.1" # docker0
+  ];
   build-subdomains =
     build-domain: build-ip: sub-domains:
     (map (sub-domain: (wrap-string "${sub-domain}.${build-domain}. IN A ${build-ip}")) sub-domains);
@@ -36,14 +52,13 @@ in
 
     settings = {
       server = {
-        interface = [
-          "0.0.0.0@53"
-          "::0@53"
-          "0.0.0.0@853"
-          "::0@853"
-          "127.0.0.1@53"
-          "127.0.0.1@853"
-        ];
+        interface = lib.concatMap (addr: [
+          "${addr}@53"
+          "${addr}@853"
+        ]) listen-addresses;
+
+        # bind even if an interface (nebula, wg0, docker0) isn't up yet
+        ip-freebind = true;
         access-control = [
           "0.0.0.0/0 allow"
           "::0/0 allow"

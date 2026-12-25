@@ -117,9 +117,12 @@ in
       };
     };
 
+  # System resolver is systemd-resolved's stub (127.0.0.53): it sends
+  # nb.ole.blue to netbird (configured on nb0 by netbird) and everything else
+  # to the local unbound, which serves the LAN (see services/unbound.nix).
   networking.nameservers = [
     "127.0.0.1"
-    "9.9.9.9"
+    "::1"
   ];
 
   networking.firewall.enable = false;

@@ -59,7 +59,10 @@
         wireguardConfigPath = config.age.secrets.airvpn-deluge.path;
         iptableChains = [
           "PREROUTING -p tcp --dport 58846 -j DNAT --to-destination 10.1.2.1:58846"
-          "POSTROUTING -j MASQUERADE"
+          # only NAT what goes into the namespace; an unrestricted MASQUERADE also
+          # rewrites loopback traffic (e.g. 127.0.0.1 -> 127.0.0.53 shows up as
+          # 192.168.3.1), which makes systemd-resolved's stub drop every query
+          "POSTROUTING -o deluge-veth0 -j MASQUERADE"
         ];
       };
     };
