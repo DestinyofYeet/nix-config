@@ -194,6 +194,9 @@ in
               (removeRuleId 930120)
               (removeRuleId 941160)
               (removeRuleId 920420)
+              (removeRuleId 921130)
+              (removeRuleId 941130)
+              (removeRuleId 941180)
             ];
           }
           {
