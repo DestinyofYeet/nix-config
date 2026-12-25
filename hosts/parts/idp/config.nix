@@ -85,14 +85,6 @@ in
         {
           host = "bonk.neb.ole.blue";
           port = 5432;
-
-          read_replicas = {
-            "0" = {
-              host = "bonk.neb.ole.blue";
-              port = 5433;
-            }
-            // pgsqlPw;
-          };
         }
         // pgsqlPw;
     };
