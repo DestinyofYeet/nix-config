@@ -77,6 +77,19 @@ rec {
           };
 
           relay.use_relays = true;
+
+          # Never run nebula over netbird. Its nb0 has MTU 1280, too small for
+          # nebula's 1300 + overhead: handshakes get through, data doesn't, and
+          # the tunnel keeps re-handshaking (broke Patroni between fate and
+          # nix-server-ha-vm). Don't advertise netbird addresses, and ignore any
+          # that other nodes still advertise.
+          lighthouse = {
+            local_allow_list = {
+              interfaces."nb.*" = false;
+              "172.30.0.0/16" = false;
+            };
+            remote_allow_list."172.30.0.0/16" = false;
+          };
         };
 
         firewall = rec {
