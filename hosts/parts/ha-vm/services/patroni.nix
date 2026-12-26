@@ -8,11 +8,16 @@
 let
   machines = import ../../../../custom/nebula/machines.nix;
 
-  otherNodes =
-    machines:
-    lib.mapAttrsToList (_v: v: v.ip) lib.filterAttrs (
-      name: value: value.ip != (machines.${config.networking.hostName}).ip
-    );
+  # Members of the Patroni/etcd cluster, by name in machines.nix.
+  haNodes = [
+    "nix-server-ha-vm"
+    # "bonk-ha-vm"
+    "teapot-ha-vm"
+    "hope"
+    "fate"
+  ];
+
+  nodeIp = name: machines.${name}.ip;
 
   cidr = "172.27.255.0/24";
 
@@ -38,6 +43,15 @@ in
       // ownership;
     };
 
+  # libpq enables TCP keepalives but uses the kernel timers (default: first
+  # probe after 2h). A half-open connection to the leader (e.g. after a nebula
+  # hiccup) then hangs Patroni's HA loop or the walreceiver for hours.
+  boot.kernel.sysctl = {
+    "net.ipv4.tcp_keepalive_time" = 60;
+    "net.ipv4.tcp_keepalive_intvl" = 10;
+    "net.ipv4.tcp_keepalive_probes" = 6;
+  };
+
   services.patroni = {
     enable = true;
 
@@ -47,16 +61,8 @@ in
 
     postgresqlPackage = pkgs.postgresql_18;
 
-    nodeIp = "${(machines.${config.networking.hostName}).ip}";
-    otherNodesIps = (
-      otherNodes [
-        machines."nix-server-ha-vm"
-        # machines."bonk-ha-vm"
-        machines."teapot-ha-vm"
-        machines."hope"
-        machines."fate"
-      ]
-    );
+    nodeIp = nodeIp config.networking.hostName;
+    otherNodesIps = map nodeIp (lib.filter (n: n != config.networking.hostName) haNodes);
 
     scope = "haCluster";
 
@@ -67,13 +73,7 @@ in
 
     settings = {
       etcd3 = {
-        hosts = [
-          "${machines."nix-server-ha-vm".ip}:2379"
-          "${machines."teapot-ha-vm".ip}:2379"
-          # "${machines."bonk-ha-vm".ip}:2379"
-          "${machines."hope".ip}:2379"
-          "${machines."fate".ip}:2379"
-        ];
+        hosts = map (n: "${nodeIp n}:2379") haNodes;
       };
 
       bootstrap = {
@@ -83,6 +83,16 @@ in
           retry_timeout = 10;
           maximum_lag_on_failover = 1048576;
           check_timeline = true;
+
+          # Patroni takes these from the DCS and ignores them in the local
+          # postgresql.parameters. bootstrap.dcs only applies when the cluster
+          # is first created; on the running cluster set them with
+          # `patronictl edit-config -p <name>=<value>`.
+          postgresql.parameters = {
+            # Keep enough WAL for a replica that drops out for a while to
+            # catch up by streaming instead of needing a full reinit.
+            wal_keep_size = "2GB";
+          };
         };
       };
 
@@ -105,7 +115,6 @@ in
           max_replication_slots = 10;
 
           wal_level = "replica";
-          host_standby = "on";
           wal_log_hints = "on";
         };
 
