@@ -12,8 +12,16 @@
   };
 
   services.nginx.virtualHosts."task-sync.ole.blue" = {
-    listenAddresses = [ "172.27.255.1" ];
+    listenAddresses =
+      let
+        ips = config.custom.netbird-client.ip;
+      in
+      [
+        ips.v4
+        "[${ips.v6}]"
+      ];
     locations."/".proxyPass =
       "http://127.0.0.1:${toString config.services.taskchampion-sync-server.port}";
+
   };
 }

@@ -15,9 +15,9 @@ let
   bonk = flake.nixosConfigurations.bonk.config;
   server = bonk.services.netbird.server;
 
-  # Clients take their packages from the same package set as the server
-  # (bonk), so they always run the server's version.
   serverPkgs = bonk.custom.netbird.pkgs;
+
+  ipList = import ./ip_list.nix;
 in
 {
   options.custom.netbird.pkgs = mkOption {
@@ -63,6 +63,28 @@ in
       type = types.str;
       default = "ole";
     };
+
+    ip = mkOption {
+      type = types.nullOr (
+        types.submodule {
+          options = {
+            v4 = mkOption {
+              type = types.str;
+            };
+
+            v6 = mkOption {
+              type = types.str;
+            };
+          };
+        }
+      );
+      default =
+        if (builtins.hasAttr config.networking.hostName ipList) then
+          ipList.${config.networking.hostName}
+        else
+          builtins.warn "custom.netbird-client.ip is not defined for ${config.networking.hostName}!" null;
+    };
+
   };
 
   config = lib.mkIf (cfg.enable) {
@@ -94,5 +116,6 @@ in
         setupKeyFile = config.age.secrets.netbird-setup-key.path;
       };
     };
+
   };
 }
