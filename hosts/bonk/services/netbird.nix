@@ -1,4 +1,9 @@
-{ config, secretStore, ... }:
+{
+  config,
+  secretStore,
+  small-pkgs,
+  ...
+}:
 let
   domain = "netbird.ole.blue";
 
@@ -12,8 +17,13 @@ let
   issuer = "https://idp.ole.blue/application/o/netbird";
 
   secrets = secretStore.getHostSecrets "bonk";
+
+  pkgSource = config.custom.netbird.pkgs;
 in
 {
+  # Clients follow this too (see options/netbird-client).
+  custom.netbird.pkgs = small-pkgs;
+
   age.secrets = {
     netbird-datastore-key.file = secrets.getSecret "netbird-datastore-key";
     netbird-turn-secret-key.file = secrets.getSecret "netbird-turn-secret-key";
@@ -22,9 +32,11 @@ in
 
   services.netbird.server = {
     enable = true;
+
     enableNginx = true;
     inherit domain;
 
+    dashboard.package = pkgSource.netbird-dashboard;
     dashboard.settings = {
       AUTH_AUTHORITY = issuer;
       AUTH_CLIENT_ID = clientId;
@@ -34,7 +46,10 @@ in
       AUTH_SUPPORTED_SCOPES = "openid profile email offline_access";
     };
 
+    signal.package = pkgSource.netbird-signal;
+
     management = {
+      package = pkgSource.netbird-management;
       oidcConfigEndpoint = "${issuer}/.well-known/openid-configuration";
       turnDomain = domain; # also used for the STUN address
       settings = {
@@ -63,6 +78,8 @@ in
 
   services.netbird.relay = {
     enable = true;
+    package = pkgSource.netbird-relay;
+
     openFirewall = true; # STUN only, UDP 3478
     authSecretFile = config.age.secrets.netbird-relay-key.path;
     settings = {

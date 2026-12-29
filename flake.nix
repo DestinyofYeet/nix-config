@@ -2,6 +2,8 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    nixpkgs-small.url = "github:NixOS/nixpkgs/nixos-unstable-small";
+
     stable-nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
     old-nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
@@ -325,6 +327,7 @@
       };
 
       stable-pkgs = import inputs.stable-nixpkgs pkg-config;
+      small-pkgs = import inputs.nixpkgs-small pkg-config;
       old-pkgs = import inputs.old-nixpkgs pkg-config;
       deluge-pkgs = import inputs.deluge-pkgs pkg-config;
       paperless-pkgs = import inputs.paperless-pkgs pkg-config;
@@ -342,6 +345,7 @@
           secretStore
           deluge-pkgs
           paperless-pkgs
+          small-pkgs
           ;
         flake = self;
         rlib = inputs.rlib.lib;
