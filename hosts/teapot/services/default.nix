@@ -38,6 +38,7 @@
       filter = [
         "cache.ole.blue"
         "ole.blue-anubis"
+        "task-sync.services.nb.ole.blue"
       ];
     })
     ./molly.nix

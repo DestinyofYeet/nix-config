@@ -11,7 +11,7 @@
     # package = pkgs.callPackage ./pkgs/taskchampion.nix {};
   };
 
-  services.nginx.virtualHosts."task-sync.ole.blue" = {
+  services.nginx.virtualHosts."task-sync.services.nb.ole.blue" = {
     listenAddresses =
       let
         ips = config.custom.netbird-client.ip;
